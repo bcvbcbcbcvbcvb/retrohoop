@@ -122,7 +122,25 @@ const SFX={
  fanfare:()=>{[392,392,392,523,659,523,659,784].forEach((f,i)=>tone(f,i==7?.7:.18,'square',.05,0,i*.15));SFX.cheer()}};
 function sfx(n){try{n&&SFX[n]&&SFX[n]()}catch(e){}}
 function togM(){MUTE=!MUTE;try{localStorage.setItem('rh2m',MUTE?'1':'0')}catch(e){}$('#snd').textContent=MUTE?'SND OFF':'SND ON';if(!MUTE){ac();sfx('click')}}
-addEventListener('keydown',e=>{if(e.key.toLowerCase()=='m'&&!e.repeat)togM()});
+const KD={up:'w',down:'s',left:'a',right:'d',shoot:' ',pass:'e',dunk:'shift',cross:'q',spin:'r',fake:'f',mv1:'1',mv2:'2',pause:'p'},
+KN={up:'MOVE UP',left:'MOVE LEFT',down:'MOVE DOWN',right:'MOVE RIGHT',shoot:'SHOOT / JUMP / BLOCK',pass:'PASS / STEAL',dunk:'DUNK',cross:'CROSSOVER',spin:'SPIN',fake:'FAKE',mv1:'STAR MOVE 1',mv2:'STAR MOVE 2',pause:'PAUSE / SUBS'};
+let KB=Object.assign({},KD),CAP=null,KBK='menu()',KBM='';
+try{const o=JSON.parse(localStorage.getItem('rh2k')||'{}');for(const a in KD)if(typeof o[a]=='string'&&o[a])KB[a]=o[a];if(new Set(Object.values(KB)).size<Object.keys(KD).length)KB=Object.assign({},KD)}catch(e){}
+const kcanon=k=>{for(const a in KB)if(KB[a]==k)return KD[a];return Object.values(KD).includes(k)?null:k},
+kname=k=>({' ':'SPACE',arrowup:'UP',arrowdown:'DOWN',arrowleft:'LEFT',arrowright:'RIGHT',escape:'ESC',control:'CTRL'}[k]||k.toUpperCase()),
+kl=a=>kname(KB[a]),
+kmv=()=>{const m=['up','left','down','right'].map(kl);return m.every(x=>x.length==1)?m.join(''):m.join('/')},
+ksave=()=>{try{localStorage.setItem('rh2k',JSON.stringify(KB))}catch(e){}};
+function kbScr(b){if(b)KBK=b;CAP=null;
+ show(`<h2>SETTINGS</h2><p style="font-size:1.2cqw;color:#9b97c8">CLICK A CONTROL, THEN PRESS THE KEY YOU WANT. ARROW KEYS ALWAYS MOVE TOO.</p><div class=g style="grid-template-columns:1fr 1fr;gap:.8cqw 2.4cqw;flex:1;align-content:center">${Object.keys(KD).map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:1cqw;font-size:1.2cqw;text-align:left"><span>${KN[a]}</span><button class="b ${a==CAP?'':'alt'} s" style="min-width:11cqw" onclick="kbSet('${a}')">${a==CAP?'PRESS A KEY':kl(a)}</button></div>`).join('')}</div><p id=kbm style="font-size:1.1cqw;color:#ffd36b;min-height:1.6cqw">${KBM}</p><div class=row2>${B('BACK',KBK,'alt')}${B('RESET DEFAULTS','kbReset()','alt')}</div>`);KBM=''}
+function kbSet(a){CAP=a;KBM='PRESS A KEY FOR '+KN[a]+'   (ESC TO CANCEL)';const b=CAP;kbScr();CAP=b;KBM='';
+ U.querySelectorAll('button.b.s').forEach(e=>{if(e.getAttribute('onclick')=="kbSet('"+a+"')"){e.textContent='PRESS A KEY';e.classList.remove('alt')}});const m=$('#kbm');if(m)m.textContent='PRESS A KEY FOR '+KN[a]+'   (ESC TO CANCEL)'}
+function kbReset(){KB=Object.assign({},KD);ksave();KBM='CONTROLS RESET';kbScr()}
+function capKey(e){e.preventDefault();if(e.repeat)return;const k=e.key.toLowerCase();
+ if(k=='escape'){kbScr();return}
+ if(k=='m'||k=='dead'||k=='unidentified'||k=='tab'){const m=$('#kbm');if(m)m.textContent='THAT KEY IS RESERVED. TRY ANOTHER.';return}
+ const a=CAP,o=Object.keys(KB).find(x=>x!=a&&KB[x]==k);if(o){KB[o]=KB[a];KBM=KN[o]+' NOW USES '+kname(KB[o])}KB[a]=k;ksave();kbScr()}
+addEventListener('keydown',e=>{if(e.key.toLowerCase()=='m'&&!e.repeat&&!CAP)togM()});
 
 
 /* ---------- pixel player sprite (feet at px,py; u = pixel size) ---------- */
@@ -159,10 +177,24 @@ function spr(g,px,py,u,k,jc,sc,tc,lf,ph,amp,po){lf=lf||0;ph=ph||0;amp=amp||0;po=
  else if(k[1]==1){r(-6,-64,12,2,hc,null,1);r(-8,-62,16,3,hc,null,1);r(-9,-59,18,8,hc,null,1);r(-8,-60,1,5,hl);r(6,-59,2,1,hl);r(1,-61,3,1,hl);r(-6,-61,2,1,hl);r(-7,-63,14,1,hc);r(-4,-62,6,1,hl)}
  else if(k[1]==2){r(-5,-57,10,2,hc,null,1);r(-6,-55,12,4,hc,null,1);r(-8,-55,2,13,hc,null,1);r(6,-55,2,13,hc,null,1);r(-8,-50,2,1,tc);r(6,-46,2,1,tc);r(-3,-57,5,1,hl)}
  else if(k[1]==3)r(-3,-55,5,2,'rgba(255,255,255,.3)');
+ else if(k[1]==5){r(-6,-54,12,2,shd(sk,.88));r(-2,-62,4,9,hc,null,1);r(-1,-63,2,1,hc,null,1);r(-1,-61,1,6,hl);r(1,-60,1,5,shd(hc,.75))}
+ else if(k[1]==6){r(-5,-62,10,2,hc,null,1);r(-6,-60,12,7,hc,null,1);r(-6,-53,2,3,shd(hc,.7));r(4,-53,2,3,shd(hc,.7));r(-4,-61,4,1,hl);r(2,-58,2,1,hl);r(-5,-59,1,4,hl)}
  else{r(-5,-56,10,2,hc,null,1);r(-6,-54,12,3,hc,null,1);r(-6,-52,12,2,tc);r(-6,-52,12,1,shd(tc,1.25))}
  if(star){r(-6,-54,12,2,GD,null,1);r(-6,-54,12,1,shd(GD,1.25));r(-5,-46,1,1,sk2);r(4,-46,1,1,sk2)}
  r(-4,-51,3,1,hc);r(1,-51,3,1,hc);r(-4,-49,3,2,'#fff');r(1,-49,3,2,'#fff');r(-3,-49,2,2,'#14101a');r(2,-49,2,2,'#14101a');
  r(-1,-47,2,3,sd);r(-2,-43,4,1,'#7a2b2b');r(-1,-42,2,1,shd(sk,.9));r(-3,-49,1,1,'#fff');r(2,-49,1,1,'#fff');r(-5,-46,2,1,shd(sk,1.12));r(3,-46,2,1,shd(sk,.9));r(-4,-42,8,1,sd);r(-1,-47,1,1,sk2);r(-6,-48,1,3,sk2);
+ {const fc=k[4]|0,ac=k[5]|0,DK='#14101a',MO='#7a2b2b',GL='#ffd36b';
+  if(ac==4){r(-6,-47,1,4,hc);r(5,-47,1,4,hc);r(-5,-45,10,3,hc,null,1);r(-4,-46,8,1,hc);r(-4,-42,8,1,hc);r(-2,-44,4,1,MO)}
+  const my=ac==4?-44:-43;
+  if(fc==1){r(-3,my-1,1,1,MO);r(2,my-1,1,1,MO);r(-2,my,4,1,MO)}
+  else if(fc==2){r(-5,-52,4,2,hc);r(1,-52,4,2,hc);r(-2,-51,1,1,hc);r(1,-51,1,1,hc);r(-2,my,4,1,DK)}
+  else if(fc==3){r(-4,-49,3,1,sd);r(1,-49,3,1,sd);r(1,my,3,1,MO);r(3,my-1,1,1,MO)}
+  else if(fc==4){r(-4,-52,3,1,hc);r(1,-52,3,1,hc);r(-1,my-1,2,3,'#3a1010')}
+  if(ac==1){r(-6,-50,12,1,DK);r(-5,-50,10,3,DK);r(-4,-50,3,1,'#7a7ab8');r(1,-50,3,1,'#7a7ab8')}
+  else if(ac==2){r(-6,-54,12,2,tc);r(-6,-54,12,1,shd(tc,1.3));r(6,-54,3,2,tc);r(7,-52,2,2,shd(tc,.8))}
+  else if(ac==3){r(-5,-50,5,1,'#2a2a30');r(-5,-47,5,1,'#2a2a30');r(-5,-50,1,4,'#2a2a30');r(-1,-50,1,4,'#2a2a30');r(1,-50,5,1,'#2a2a30');r(1,-47,5,1,'#2a2a30');r(1,-50,1,4,'#2a2a30');r(5,-50,1,4,'#2a2a30');r(-1,-49,2,1,'#2a2a30')}
+  else if(ac==5){r(-7,-47,1,2,GL);r(-5,-41,10,1,GL);r(-4,-40,8,1,GL);r(-3,-39,6,1,GL);r(-2,-38,4,3,GL);r(-1,-37,2,1,'#fff')}
+ }
  if(star){const t_=Date.now()/260;g.fillStyle='rgba(255,205,70,'+(.2+.08*Math.sin(t_))+')';g.beginPath();g.ellipse(px,py,16*q,5.5*q,0,0,6.3);g.fill();g.strokeStyle='rgba(255,225,110,.75)';g.lineWidth=Math.max(1,q*.7);g.beginPath();g.ellipse(px,py,14*q+Math.sin(t_)*q,4.6*q,0,0,6.3);g.stroke()}
  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(px,py,11*q,3.5*q,0,0,6.3);g.fill();
  const F=(a,b,w,h,col,dy)=>{const sh=ln*pd*Math.max(0,-b-12)/43;g.fillStyle=col;g.fillRect(Math.round(px+(a+sh)*q),Math.round(py-lf+(b+dy)*q),Math.ceil(w*q),Math.ceil(h*q))};
@@ -200,9 +232,16 @@ PD=['PG: QUICK PASSER. HIGH PASSING AND SPEED.','SG: SHARPSHOOTER. HIGH SHOOTING
 function menu(){let sv=null,z=null;try{sv=localStorage.getItem('rh2');z=JSON.parse(sv)}catch(e){}
  const p=mk(70,80,24,1);p.k=[3,2,0,23];p.o=90,t=z&&z.teams&&z.teams[z.me],
  mc=(h,d,f,k)=>`<button class="mc ${k||''}" onclick="${f}"><h3>${h}</h3><span>${d}</span></button>`;
- show(`<canvas class=sb width=640 height=360 style="opacity:.4"></canvas><div class=cols style="align-items:center;gap:1cqw"><div class=col style="flex:1.3;text-align:left;gap:1.3cqw"><div><h1>RETRO<br>HOOPS</h1><p style="font-size:1.3cqw;color:#9b97c8;margin-top:.8cqw">PIXEL BASKETBALL CAREERS</p></div>${t?`<button class="mc" onclick="cont()" style="flex:none;flex-direction:row;align-items:center;gap:1.4cqw;border-color:#7be08a">${logo(t,4.2)}<div><h3 style="color:#7be08a">CONTINUE</h3><span>${t.c} ${t.n}   YEAR ${z.yr}   ${z.w}-${z.l}<br>${z.pc?'PLAYER':'MANAGER'} CAREER</span></div></button>`:''}<div class=row2>${mc('MANAGER CAREER','COACH A TEAM. SIGN STARS, TRADE, DRAFT AND CHASE TITLES.','story(0)')}${mc('PLAYER CAREER','START AS A ROOKIE. TRAIN, SCORE AND BECOME A LEGEND.','pNew()','p')}</div><div style="display:flex;align-items:center;gap:1.4cqw">${B('HOW TO PLAY','howTo()','alt s')}${sv?'<span style="font-size:.95cqw;color:#9b97c8;line-height:1.6">STARTING A NEW CAREER REPLACES YOUR SAVE</span>':''}</div></div><div class=col style="flex:.55;align-items:center;justify-content:center"><div style="background:radial-gradient(ellipse at 50% 72%,#f2b13466,transparent 65%);padding:1cqw 2cqw">${cv(p,9,14)}</div></div></div>`)}
-function howTo(){show(`<h2>HOW TO PLAY</h2><div class=g style="grid-template-columns:1fr 1fr;flex:1;align-content:center"><div class=card style="line-height:2.2;text-align:left;font-size:1.3cqw"><span style="color:#ffd400">WITH THE BALL</span><br>WASD  MOVE<br>SPACE  HOLD AND RELEASE TO SHOOT<br>E  PASS    SHIFT  DUNK<br>Q  CROSSOVER    R  SPIN<br>F  FAKE<br>1 / 2  STAR MOVES (85+ OVR)</div><div class=card style="line-height:2.2;text-align:left;font-size:1.3cqw"><span style="color:#7be08a">ON DEFENSE</span><br>WASD  MOVE<br>E  STEAL<br>SPACE  JUMP AND BLOCK<br><br><span style="color:#9b97c8">ANYTIME</span><br>P OR ESC  PAUSE AND SUBS</div></div>${B('BACK','menu()')}`)}
-function pNew(){PC=PC||{n:'',ps:2};show(`<h2>CREATE YOUR PLAYER</h2><p style="font-size:1.2cqw;color:#9b97c8">YOU START AS A ROOKIE. TRAIN HARD TO BECOME A STAR.</p><div class=sp></div><input id=pn maxlength=14 placeholder="YOUR NAME" value="${PC.n}" autocomplete=off><div style="font-size:1.2cqw">POSITION</div><div class=row2>${POS.map((q,i)=>B(q,'pPos('+i+')',i==PC.ps?'':'alt s')).join('')}</div><div class=card style="font-size:1.15cqw;line-height:1.7">${PD[PC.ps]}</div><div class=sp></div><div class=row2>${B('BACK','menu()','alt')}${B('GO PRO','pGo()')}</div>`)}
+ show(`<canvas class=sb width=640 height=360 style="opacity:.4"></canvas><div class=cols style="align-items:center;gap:1cqw"><div class=col style="flex:1.3;text-align:left;gap:1.3cqw"><div><h1>RETRO<br>HOOPS</h1><p style="font-size:1.3cqw;color:#9b97c8;margin-top:.8cqw">PIXEL BASKETBALL CAREERS</p></div>${t?`<button class="mc" onclick="cont()" style="flex:none;flex-direction:row;align-items:center;gap:1.4cqw;border-color:#7be08a">${logo(t,4.2)}<div><h3 style="color:#7be08a">CONTINUE</h3><span>${t.c} ${t.n}   YEAR ${z.yr}   ${z.w}-${z.l}<br>${z.pc?'PLAYER':'MANAGER'} CAREER</span></div></button>`:''}<div class=row2>${mc('MANAGER CAREER','COACH A TEAM. SIGN STARS, TRADE, DRAFT AND CHASE TITLES.','story(0)')}${mc('PLAYER CAREER','START AS A ROOKIE. TRAIN, SCORE AND BECOME A LEGEND.','pNew()','p')}</div><div style="display:flex;align-items:center;gap:1.4cqw">${B('HOW TO PLAY','howTo()','alt s')+B('SETTINGS',"kbScr('menu()')",'alt s')}${sv?'<span style="font-size:.95cqw;color:#9b97c8;line-height:1.6">STARTING A NEW CAREER REPLACES YOUR SAVE</span>':''}</div></div><div class=col style="flex:.55;align-items:center;justify-content:center"><div style="background:radial-gradient(ellipse at 50% 72%,#f2b13466,transparent 65%);padding:1cqw 2cqw">${cv(p,9,14)}</div></div></div>`)}
+function howTo(){show(`<h2>HOW TO PLAY</h2><div class=g style="grid-template-columns:1fr 1fr;flex:1;align-content:center"><div class=card style="line-height:2.2;text-align:left;font-size:1.3cqw"><span style="color:#ffd400">WITH THE BALL</span><br>${kmv()}  MOVE<br>${kl('shoot')}  HOLD AND RELEASE TO SHOOT<br>${kl('pass')}  PASS    ${kl('dunk')}  DUNK<br>${kl('cross')}  CROSSOVER    ${kl('spin')}  SPIN<br>${kl('fake')}  FAKE<br>${kl('mv1')} / ${kl('mv2')}  STAR MOVES (85+ OVR)</div><div class=card style="line-height:2.2;text-align:left;font-size:1.3cqw"><span style="color:#7be08a">ON DEFENSE</span><br>${kmv()}  MOVE<br>${kl('pass')}  STEAL<br>${kl('shoot')}  JUMP AND BLOCK<br><br><span style="color:#9b97c8">ANYTIME</span><br>${kl('pause')} OR ESC  PAUSE AND SUBS</div></div>${B('BACK','menu()')}`)}
+const HS=[0,1,2,5,6],HSN=['CROP','AFRO','LONG','MOHAWK','HIGHTOP'],FCN=['CLASSIC','HAPPY','FIERCE','COOL','SHOCKED'],ACN=['NONE','SHADES','BAND','SPECS','BEARD','BLING'];
+function pLk(){return[PC.sk,HS[PC.hs],PC.hc,PC.no,PC.fc,PC.ac]}
+function pNew(){PC=PC||{n:'',ps:2};PC.sk=PC.sk??2;PC.hs=PC.hs??0;PC.hc=PC.hc??0;PC.fc=PC.fc??0;PC.ac=PC.ac??0;PC.no=PC.no??RI(1,45);
+ const sw=(f,cols)=>cols.map((c,i)=>`<button class=b onclick="pLook('${f}',${i})" style="background:${c};width:3.4cqw;height:3.4cqw;padding:0;border:.4cqw solid ${i==PC[f]?'#fff':'#14101a'};outline:${i==PC[f]?'.3cqw solid #ffd400':'none'}"></button>`).join(''),
+ opt=(f,names)=>names.map((n,i)=>B(n,"pLook('"+f+"',"+i+")",i==PC[f]?'s':'alt s')).join(''),
+ row=(l,h)=>`<div style="display:flex;align-items:center;gap:1cqw"><div style="font-size:1.1cqw;width:7cqw;text-align:left;flex:none">${l}</div><div style="display:flex;gap:.6cqw;flex-wrap:wrap">${h}</div></div>`;
+ show(`<h2>CREATE YOUR PLAYER</h2><div class=cols style="gap:2cqw"><div class=col style="flex:.42;align-items:center;justify-content:center"><div class=card style="padding:1cqw 2cqw">${cv({k:pLk(),o:0},7,10)}</div><div style="font-size:1.1cqw;color:#9b97c8">#${PC.no}  ${POS[PC.ps]}</div></div><div class=col style="gap:.8cqw"><input id=pn maxlength=14 placeholder="YOUR NAME" value="${PC.n}" autocomplete=off>${row('POSITION',POS.map((q,i)=>B(q,'pPos('+i+')',i==PC.ps?'s':'alt s')).join(''))}<div style="font-size:1.05cqw;line-height:1.6;color:#9b97c8;text-align:left">${PD[PC.ps]}</div>${row('HAIR',opt('hs',HSN))}${row('HAIR COLOR',sw('hc',HC))}${row('SKIN',sw('sk',SKIN))}${row('FACE',opt('fc',FCN))}${row('EXTRAS',opt('ac',ACN))}</div></div><div class=row2>${B('BACK','menu()','alt')}${B('GO PRO','pGo()')}</div>`)}
+function pLook(f,i){PC.n=$('#pn').value;PC[f]=i;pNew()}
 function pPos(i){PC.n=$('#pn').value;PC.ps=i;pNew()}
 function pGo(){PC.n=($('#pn').value.replace(/[^A-Za-z0-9 .'-]/g,'').trim()||pn()).toUpperCase().slice(0,14);TM=TD.map(([c,n,c1,c2])=>({c,n,c1,c2,r:RI(54,72)}));OF=shuf(TM.map((t,j)=>j)).slice(0,3);offers()}
 function plr(){const m=PM(),i=S.roster.indexOf(m);show(`<h2>MY PLAYER</h2><div class=cols><div class=col>${card(m,i,1)}</div><div class=col><div class=card style="text-align:left;line-height:2;font-size:1.4cqw">CAREER<br><span style="color:#ffd400">${ppg()}</span>  IN ${m.gp||0} GAMES<br>TITLES ${S.champs}   YEAR ${S.yr}<br>TRAINING CREDITS ${S.cr}</div><div class=card style="font-size:1.15cqw;line-height:1.8;text-align:left">WIN GAMES AND HAVE BIG NIGHTS TO EARN CREDITS. SPEND THEM ON RATINGS AND STAR MOVES.</div></div></div>${B('BACK','hub()')}`)}
@@ -221,7 +260,7 @@ const val=p=>Math.pow(p.o,2.2)/100*(p.a<=24?1.2:p.a>=31?.75:1)*(1+(p.m-p.o)/50);
 const genFA=n=>Array.from({length:n},()=>{const b=46+S.yr*2;return ctr(mk(b,b+26,RI(23,33)),RI(1,3))});
 function newG(i){MY=TM[i];const off=[8,3,0,-4,-8,-12,-15];
  S={yr:1,w:0,l:0,g:0,ph:'reg',rd:0,cr:3,champs:0,teams:TM,me:i,note:'WELCOME, COACH!',roster:off.map((d,j)=>ctr(mk(MY.r+d,MY.r+d,RI(21,32),j<5?j:RI(0,4)),RI(1,3)))};
- if(PC){const q=mk(52,56,19,PC.ps);q.n=PC.n;q.me=1;q.m=Math.max(q.m,82);q.po=q.o;ctr(q,3,.6);S.roster[4]=q;S.pc=1;S.pn=PC.n;S.note='WELCOME, ROOKIE!';PC=null}
+ if(PC){const q=mk(52,56,19,PC.ps);q.n=PC.n;q.k=pLk();q.me=1;q.m=Math.max(q.m,82);q.po=q.o;ctr(q,3,.6);S.roster[4]=q;S.pc=1;S.pn=PC.n;S.note='WELCOME, ROOKIE!';PC=null}
  S.cap=Math.max(80,pay()+12);S.fa=genFA(9);S.st=fresh();S.hist=[];S.news=[];S.tp=TM.map(()=>pn());S.opps=sched();news('YOU '+(S.pc?'JOIN':'TAKE OVER')+' THE '+MY.c.toUpperCase()+' '+MY.n.toUpperCase()+'. FANS ARE WATCHING.');save();hub()}
 function cont(){try{S=JSON.parse(localStorage.getItem('rh2'));MY=S.teams[S.me];S.roster.forEach(p=>{if(p.sal==null)ctr(p,RI(1,3))});S.cap=S.cap||Math.max(80,pay()+12);S.fa=S.fa||genFA(9);S.st=S.st||fresh();S.news=S.news||[];S.tp=S.tp||S.teams.map(()=>pn());hub()}catch(e){story(0)}}
 
@@ -601,12 +640,12 @@ function draw(){const g=Gm,{O,dr,hx}=side(g),h=O[g.h],cm=g.cam*K4+(g.shk>0?(Math
  if(S.ph=='po'){const m_=curM();if(m_){const ua=m_.a==S.br.me,X=(ua?m_.wa:m_.wb)||0,Y=(ua?m_.wb:m_.wa)||0;RC('#0b0a1acc',185,28,110,10);T('BO5 G'+(X+Y+1)+'  YOU '+X+'-'+Y,240,36,6,'#ffd400')}}
  T((g.q>4?'OT':'Q'+g.q)+' 0:'+String(Math.ceil(g.qt)).padStart(2,'0'),240,12,7,'#fff');T('SC '+Math.ceil(Math.max(0,g.sc)),240,24,6,g.sc<4?'#ff5050':'#9f9');
  T(g.att?'DEFENSE':'OFFENSE',156,24,5,'#aaa','left');T(g.att?'<< THEIR BALL':'YOUR BALL >>',324,24,5,'#aaa','right');
- T(g.att?'WASD MOVE   E STEAL   SPACE JUMP/BLOCK':'WASD MOVE  SPACE SHOOT  E PASS  Q CROSSOVER  R SPIN  F FAKE  SHIFT DUNK',240,267,5,'#9b97c8');T('P: PAUSE / TEAM',476,267,5,'#9b97c8','right');T('TF '+g.tf[0],156,36,5,g.tf[0]>=5?'#ff5050':'#aaa','left');T('TF '+g.tf[1],324,36,5,g.tf[1]>=5?'#ff5050':'#aaa','right');if(g.state=='ft'){T('FREE THROW   '+g.ft.n+' LEFT',240,60,8,'#fff');if(!g.fb&&!g.m&&g.ft.w<=0)T('HOLD SPACE, RELEASE IN THE GREEN',240,76,6,'#ffd400')}T([g.hype>0?'CELEB HYPE':'',g.loud>0?'LOUD HOME CROWD':'',g.hostile>0?'HOSTILE CROWD':'',g.ocold>0?'THEY ARE COLD':''].filter(Boolean).join('   '),240,36,5,'#ffd36b');
+ T(g.att?`${kmv()} MOVE   ${kl('pass')} STEAL   ${kl('shoot')} JUMP/BLOCK`:`${kmv()} MOVE  ${kl('shoot')} SHOOT  ${kl('pass')} PASS  ${kl('cross')} CROSSOVER  ${kl('spin')} SPIN  ${kl('fake')} FAKE  ${kl('dunk')} DUNK`,240,267,5,'#9b97c8');T(kl('pause')+': PAUSE / TEAM',476,267,5,'#9b97c8','right');T('TF '+g.tf[0],156,36,5,g.tf[0]>=5?'#ff5050':'#aaa','left');T('TF '+g.tf[1],324,36,5,g.tf[1]>=5?'#ff5050':'#aaa','right');if(g.state=='ft'){T('FREE THROW   '+g.ft.n+' LEFT',240,60,8,'#fff');if(!g.fb&&!g.m&&g.ft.w<=0)T('HOLD '+kl('shoot')+', RELEASE IN THE GREEN',240,76,6,'#ffd400')}T([g.hype>0?'CELEB HYPE':'',g.loud>0?'LOUD HOME CROWD':'',g.hostile>0?'HOSTILE CROWD':'',g.ocold>0?'THEY ARE COLD':''].filter(Boolean).join('   '),240,36,5,'#ffd36b');
  [['Q',g.cq,4],['R',g.cr,7]].forEach(([l,c,m],i)=>{const px=6+i*44;RC('#0b0a1a',px,240,40,14);T(l,px+7,251,7,c>0?'#777':'#ffd400');RC('#333',px+14,244,22,6);RC(c>0?'#c0392b':'#6bd16b',px+14,244,22*(c>0?1-c/m:1),6)});
  {const hh=g.A[g.h];if(!g.att&&hh.pl.mv&&hh.pl.o>=85)[0,1].forEach(sl=>{const id=hh.pl.mv[sl];if(!id)return;const cd=g.mc[sl],mx=MV[id].cd,px=94+sl*62;RC('#0b0a1a',px,240,58,14);RC('#ffd36b',px,240,58,1);T(String(sl+1),px+6,251,7,cd>0?'#777':'#ffd36b');T(MV[id].n.slice(0,8),px+13,247,4,cd>0?'#999':'#fff','left');RC('#333',px+13,249,41,3);RC(cd>0?'#c0392b':'#ffd36b',px+13,249,41*(cd>0?1-cd/mx:1),3)})}
  if(g.state=='banner'){RC('rgba(11,10,26,.88)',0,104,W,60);T(g.msg,240,132,18,'#f2b134');T(g.sub,240,152,8,'#f4e9c8')}
  if(g.pz){RC('rgba(11,10,26,.85)',0,0,W,H);T('PAUSED',240,96,22,'#f2b134');T('P OR ESC: RESUME',240,136,8,'#fff');T('X: QUIT TO MENU (FORFEIT)',240,156,8,'#ff8a6e');
-  T('WASD MOVE   SPACE SHOOT / JUMP',240,190,6,'#9b97c8');T('E PASS / STEAL   SHIFT DUNK',240,204,6,'#9b97c8');T('Q CROSSOVER   R SPIN   F FAKE',240,218,6,'#9b97c8');T('1 / 2  SIGNATURE MOVES (85+ OVR)',240,232,6,'#ffd36b');T('M: SOUND ON / OFF',240,246,6,'#9b97c8')}}
+  T(kmv()+' MOVE   '+kl('shoot')+' SHOOT / JUMP',240,190,6,'#9b97c8');T(kl('pass')+' PASS / STEAL   '+kl('dunk')+' DUNK',240,204,6,'#9b97c8');T(kl('cross')+' CROSSOVER   '+kl('spin')+' SPIN   '+kl('fake')+' FAKE',240,218,6,'#9b97c8');T(kl('mv1')+' / '+kl('mv2')+'  SIGNATURE MOVES (85+ OVR)',240,232,6,'#ffd36b');T('M: SOUND ON / OFF',240,246,6,'#9b97c8')}}
 
 /* ---------- v9: unique arenas, courtside celebs, random events, pause-menu team management ---------- */
 let BX=null;
@@ -675,7 +714,7 @@ function postGame(){const L=[];if(S.pc){const m=PM(),n=BX?(BX[m.n]||0):Math.max(
 function pauseOn(t){const g=Gm;g.pz=1;g.m=null;for(const q in K)K[q]=0;pmenu(t)}
 function pauseOff(){U.style.display='none';Gm.pz=0}
 function quitG(){Gm=null;hub()}
-function pmenu(t){const g=Gm;show(`<h2>${t||'PAUSED'}</h2><div class=card>${MY.n.toUpperCase()} ${g.my}  -  ${g.op}  ${g.opp.t.n.toUpperCase()}<br><span style="font-size:1.3cqw">${g.q>4?'OT':'Q'+g.q} 0:${String(Math.ceil(g.qt)).padStart(2,'0')}   ${g.hm?'HOME':'AWAY'}: ${g.ar[0]}</span></div><div class=sp></div>${B('RESUME','pauseOff()')}<div class=row2>${B('TEAM MANAGEMENT','tmg()','alt')}${B('SIM REST OF GAME','simRest()','alt')}</div>${B('QUIT TO MENU (FORFEIT)','quitG()','alt')}<p style="font-size:1.2cqw">P OR ESC: RESUME</p>`)}
+function pmenu(t){const g=Gm;show(`<h2>${t||'PAUSED'}</h2><div class=card>${MY.n.toUpperCase()} ${g.my}  -  ${g.op}  ${g.opp.t.n.toUpperCase()}<br><span style="font-size:1.3cqw">${g.q>4?'OT':'Q'+g.q} 0:${String(Math.ceil(g.qt)).padStart(2,'0')}   ${g.hm?'HOME':'AWAY'}: ${g.ar[0]}</span></div><div class=sp></div>${B('RESUME','pauseOff()')}<div class=row2>${B('TEAM MANAGEMENT','tmg()','alt')}${B('SIM REST OF GAME','simRest()','alt')}</div><div class=row2>${B('SETTINGS',"kbScr('pmenu()')",'alt')}${B('QUIT TO MENU (FORFEIT)','quitG()','alt')}</div><p style="font-size:1.2cqw">${kl('pause')} OR ESC: RESUME</p>`)}
 function tmg(){const g=Gm,sel=g.ps,kk=kit(g,true),en=o=>`<span class=bar style="width:6cqw;height:1.3cqw;border-width:.2cqw;display:inline-block;flex:none"><i style="width:${Math.round(o.en)}%;background:${o.en<30?'#ff5a4a':o.en<60?'#ffb347':'#7be08a'}"></i></span>`,
  row=(o,i,bn)=>{const p=o.pl,fo=g.fc[p.n]||0,bd=bn&&badB(o);return`<button class="li ${!bn&&i==sel?'on':''}" ${bn&&(sel==null||bd)?'disabled':''} style="align-items:center;font-size:1.3cqw;${bd?'opacity:.45':''}" onclick="${bn?'subIn('+i+')':'Gm.ps='+i+';tmg()'}">${cv(p,2,2,{c1:kk[0],c2:kk[2]})}<span style="width:3cqw">${POS[p.ps]}</span><span style="flex:1;overflow:hidden;white-space:nowrap">#${p.k[3]} ${p.n}${o.hot>0?' <b style=color:#ffb347>HOT</b>':''}${p.inj>0?' <b style=color:#ff6a6a>INJ</b>':''}</span><span>${p.o}</span><span style="width:3cqw;color:${fo>=5?'#ff5a4a':'#9b97c8'}">F${fo}</span>${en(o)}</button>`};
  show(`<h2>TEAM MANAGEMENT   ${g.q>4?'OT':'Q'+g.q}  ${g.my}-${g.op}   TEAM FOULS ${g.tf[0]}</h2><div class=cols><div class=col><p style="font-size:1.3cqw">ON COURT ${sel!=null?'(NOW PICK A SUB)':'(TAP TO SWAP OUT)'}</p><div class=lst>${g.A.map((o,i)=>row(o,i,0)).join('')}</div></div><div class=col><p style="font-size:1.3cqw">BENCH   F = FOULS (6 = OUT)</p><div class=lst>${g.bench.map((b,i)=>row(b,i,1)).join('')}</div></div></div><div class=row2>${[['bal','BALANCED'],['off','RUN & GUN'],['def','LOCKDOWN']].map(([k,l])=>B(l,"Gm.tac='"+k+"';tmg()",(g.tac==k?'':'alt')+' s')).join('')}</div><div class=row2>${B('TIMEOUT ('+g.to+')','tout()',(g.to?'alt':'dis')+' s')}${B('AUTO SUBS','autoSub()','alt s')}${B('BACK','pmenu()','s')}</div>`)}
@@ -739,12 +778,12 @@ function spEv(on){const g=Gm,k=g.spk,o=g.A[RI(0,4)];
 /* ---------- input (keyboard) ---------- */
 const startM=()=>{if(Gm&&((Gm.state=='live'&&!Gm.att)||(Gm.state=='ft'&&!Gm.fb&&Gm.ft.w<=0))&&!Gm.m)Gm.m={v:0,d:1}};
 const relM=()=>{if(Gm&&Gm.m&&(Gm.state=='live'||Gm.state=='ft')){const v=Gm.m.v,f=Gm.state=='ft';Gm.m=null;f?ftShoot(v):shoot(v)}};
-onkeydown=e=>{if(!Gm)return;const k=e.key.toLowerCase();if(k=='p'||k=='escape'){Gm.pz?pauseOff():pauseOn();return}if(Gm.pz)return;K[k]=1;
+onkeydown=e=>{if(CAP){capKey(e);return}if(!Gm)return;if(e.key==' ')e.preventDefault();const k=kcanon(e.key.toLowerCase());if(k==null)return;if(k=='p'||k=='escape'){Gm.pz?pauseOff():pauseOn();return}if(Gm.pz)return;K[k]=1;
  if(k==' '||k.startsWith('arrow'))e.preventDefault();if(e.repeat)return;const g=Gm;
  if(k==' '){if(g.att){if(g.state=='live')g.jmp=.5}else startM()}
  else if(k=='e'){if(g.att)steal();else if(g.state=='live')pass(ptar())}
  else if(k=='q'||k=='r')skill(k);else if(k=='1'||k=='2')sig(+k-1);else if(k=='f')fake();else if(k=='shift')dunk()};
-onkeyup=e=>{const k=e.key.toLowerCase();K[k]=0;if(k==' ')relM()};
+onkeyup=e=>{const k=kcanon(e.key.toLowerCase());if(k==null)return;K[k]=0;if(k==' ')relM()};
 U.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')});
 onblur=()=>{for(const k in K)K[k]=0;if(Gm&&!Gm.pz)pauseOn()};
 let last=0;(function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(Gm){if(!Gm.pz)upd(dt);if(Gm){if(!Gm.pz)anim(dt);draw()}}requestAnimationFrame(loop)})(0);
